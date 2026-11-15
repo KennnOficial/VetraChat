@@ -1,53 +1,80 @@
 package wtf.kennn.aurachat.messaging;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 import wtf.kennn.aurachat.message.Messages;
 import wtf.kennn.aurachat.moderation.ModerationService;
 import wtf.kennn.aurachat.storage.PlayerState;
-
-import org.bukkit.command.CommandSender;
-import java.util.Map;
-import java.util.HashMap;
-import java.util.UUID;
-import java.util.Arrays;
-
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
-import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
 
 public final class PrivateMessageService {
     private final PlayerState state;
     private final Messages messages;
     private final ModerationService moderation;
-    private final LegacyComponentSerializer colors = LegacyComponentSerializer.legacyAmpersand();
-    private final Map<UUID, UUID> replies = new HashMap<>();
+    private final Map<UUID, UUID> lastContact = new HashMap<>();
+
     public PrivateMessageService(PlayerState state, Messages messages, ModerationService moderation) {
-        this.state = state; this.messages = messages; this.moderation = moderation;
+        this.state = state;
+        this.messages = messages;
+        this.moderation = moderation;
     }
-    public void forget(UUID id) { replies.remove(id); replies.values().removeIf(id::equals); }
-    public boolean execute(Player player, String name, String[] args) {
-        CommandSender sender = player;
-        Player target;
-        int start;
-        if (name.equals("reply")) {
-            UUID id = replies.get(player.getUniqueId()); target = id == null ? null : Bukkit.getPlayer(id); start = 0;
-            if (target == null) { messages.tell(sender, "no-reply"); return true; }
-        } else {
-            if (args.length < 2) { sender.sendMessage(Component.text("Uso: /msg <jugador> <mensaje>")); return true; }
-            target = Bukkit.getPlayerExact(args[0]); start = 1;
+
+    public void sendTo(Player sender, String recipientName, String text) {
+        Player recipient = Bukkit.getPlayerExact(recipientName);
+        if (recipient == null) {
+            messages.tell(sender, "not-online");
+            return;
         }
-        if (args.length <= start) { sender.sendMessage(Component.text("Uso: /reply <mensaje>")); return true; }
-        if (target == null) { messages.tell(sender, "not-online"); return true; }
-        if (target.equals(player)) { messages.tell(sender, "self"); return true; }
-        if (state.ignores(target.getUniqueId(), player.getUniqueId()) || state.ignores(player.getUniqueId(), target.getUniqueId())) {
-            messages.tell(sender, "unavailable"); return true;
+        deliver(sender, recipient, text);
+    }
+
+    public void reply(Player sender, String text) {
+        UUID contactId = lastContact.get(sender.getUniqueId());
+        Player recipient = contactId == null ? null : Bukkit.getPlayer(contactId);
+        if (recipient == null) {
+            messages.tell(sender, "no-reply");
+            return;
         }
-        String text = String.join(" ", Arrays.copyOfRange(args, start, args.length));
-        if (!moderation.canSpeak(player, text)) return true;
-        Component body = player.hasPermission("aurachat.color") ? colors.deserialize(text) : Component.text(text);
-        player.sendMessage(colors.deserialize("&8[&dTu &7→ &d" + target.getName() + "&8] &r").append(body));
-        target.sendMessage(colors.deserialize("&8[&d" + player.getName() + " &7→ &dTu&8] &r").append(body));
-        replies.put(player.getUniqueId(), target.getUniqueId()); replies.put(target.getUniqueId(), player.getUniqueId());
-        return true;
+        if (text.isBlank()) {
+            messages.tell(sender, "usage-reply");
+            return;
+        }
+        deliver(sender, recipient, text);
+    }
+
+    private void deliver(Player sender, Player recipient, String text) {
+        if (sender.equals(recipient)) {
+            messages.tell(sender, "self");
+            return;
+        }
+        UUID senderId = sender.getUniqueId();
+        UUID recipientId = recipient.getUniqueId();
+        if (state.ignores(senderId, recipientId) || state.ignores(recipientId, senderId)) {
+            messages.tell(sender, "unavailable");
+            return;
+        }
+        if (!moderation.canSpeak(sender, text)) {
+            return;
+        }
+        Component body = sender.hasPermission("aurachat.color")
+                ? messages.color(text) : Component.text(text);
+        Map<String, Component> values = Map.of(
+                "sender", Component.text(sender.getName()),
+                "recipient", Component.text(recipient.getName()),
+                "message", body);
+        messages.sendTemplate(sender, "messages.private-sent",
+                "&8[&6You &8→ &e{recipient}&8] &r{message}", values);
+        messages.sendTemplate(recipient, "messages.private-received",
+                "&8[&6{sender} &8→ &eYou&8] &r{message}", values);
+        lastContact.put(senderId, recipientId);
+        lastContact.put(recipientId, senderId);
+    }
+
+    public void forget(UUID playerId) {
+        lastContact.remove(playerId);
+        lastContact.values().removeIf(playerId::equals);
     }
 }

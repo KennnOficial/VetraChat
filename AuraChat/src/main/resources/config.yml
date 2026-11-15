@@ -1,7 +1,7 @@
 # ============================================================================ #
 #                                                                              #
 #                              A U R A C H A T                                 #
-#                                 by KennnDev                                  #
+#                               by Aura Studio                                 #
 #                                                                              #
 #                    A clean chat. A better conversation.                      #
 #                                                                              #
@@ -9,7 +9,7 @@
 #
 # Server support : Paper 1.21.4 - 1.21.11 | Java 21
 # Reload command : /aurachat reload
-# Text styling   : Legacy color codes with &, such as &d, &7 and &l.
+# Text styling   : Legacy color codes with &, such as &6, &e, &7 and &l.
 #                  MiniMessage tags are not supported in this configuration.
 #
 # Keep text values quoted. To include an apostrophe inside single quotes,
@@ -18,6 +18,20 @@
 # Existing installations: replace or merge your server's config.yml manually.
 # Reloading does not overwrite an existing configuration with these defaults.
 #
+# ============================================================================ #
+#  APPEARANCE AND HELP                                                          #
+# ============================================================================ #
+# Orange/gold (&6), yellow (&e), gray (&7), dark gray (&8), and red (&c) for errors.
+# Change the plugin label once here. This is separate from the LuckPerms prefix.
+#
+appearance:
+  prefix: '&8[&6&lAuraChat&8]&r '
+
+help:
+  border: '&8&m----------------------------------------'
+  title: '&6&lAuraChat &8| &eCommand Help'
+  entry: '&6{command} &8- &7{description}'
+
 # ============================================================================ #
 #  CHAT FORMAT                                                                 #
 # ============================================================================ #
@@ -36,7 +50,7 @@
 # Players need aurachat.color to use & color codes in their messages.
 #
 chat:
-  format: '{prefix}&f{player} &8» &r{message}'
+  format: '{prefix}&f{player} &6» &r{message}'
 
 # ============================================================================ #
 #  ANTI-SPAM                                                                   #
@@ -67,36 +81,47 @@ antispam:
 #  MESSAGES                                                                    #
 # ============================================================================ #
 #
-# Customize each message independently. The AuraChat label is part of the text.
-# Built-in chat placeholders above are only expanded in chat.format.
+# {prefix} in messages uses appearance.prefix; the chat rank prefix is separate.
+# Help entries support {command} and {description}.
+# Private message templates support {sender}, {recipient} and {message}.
+# Other chat placeholders are only expanded in chat.format.
 #
 messages:
   # Access and command restrictions.
-  no-permission: '&8[&dAuraChat&8] &cYou don''t have permission to do that.'
-  players-only: '&8[&dAuraChat&8] &cOnly players can use this command.'
-  self: '&8[&dAuraChat&8] &cYou can''t use this command on yourself.'
+  no-permission: '{prefix}&cYou don''t have permission to do that.'
+  players-only: '{prefix}&cOnly players can use this command.'
+  self: '{prefix}&cYou can''t use this command on yourself.'
 
   # Moderation and public chat availability.
-  muted: '&8[&dAuraChat&8] &cYou are muted and cannot send messages.'
-  unmuted: '&8[&dAuraChat&8] &aYou are no longer muted. You can chat again!'
-  locked: '&8[&dAuraChat&8] &cPublic chat is currently locked.'
-  exempt: '&8[&dAuraChat&8] &cThat player is exempt from being muted.'
-  updated: '&8[&dAuraChat&8] &aThe player''s moderation status has been updated.'
+  muted: '{prefix}&cYou are muted and cannot send messages.'
+  unmuted: '{prefix}&eYou are no longer muted. You can chat again!'
+  locked: '{prefix}&cPublic chat is currently locked.'
+  exempt: '{prefix}&cThat player is exempt from being muted.'
+  updated: '{prefix}&eThe player''s moderation status has been updated.'
 
   # Anti-spam feedback.
-  cooldown: '&8[&dAuraChat&8] &ePlease wait before sending another message.'
-  repeated: '&8[&dAuraChat&8] &ePlease don''t repeat the same message.'
-  caps: '&8[&dAuraChat&8] &ePlease use fewer capital letters.'
+  cooldown: '{prefix}&ePlease wait before sending another message.'
+  repeated: '{prefix}&ePlease don''t repeat the same message.'
+  caps: '{prefix}&ePlease use fewer capital letters.'
 
   # Administration and server-wide announcements.
-  reloaded: '&8[&dAuraChat&8] &aConfiguration reloaded successfully.'
-  chat-locked: '&8[&dAuraChat&8] &cPublic chat has been locked.'
-  chat-unlocked: '&8[&dAuraChat&8] &aPublic chat has been unlocked.'
-  chat-cleared: '&8[&dAuraChat&8] &7The chat has been cleared.'
+  reloaded: '{prefix}&eConfiguration reloaded successfully.'
+  chat-locked: '{prefix}&cPublic chat has been locked.'
+  chat-unlocked: '{prefix}&ePublic chat has been unlocked.'
+  chat-cleared: '{prefix}&7The chat has been cleared.'
 
   # Private messages and ignored players.
-  not-online: '&8[&dAuraChat&8] &cThat player is not online.'
-  ignore-on: '&8[&dAuraChat&8] &7You are now ignoring that player.'
-  ignore-off: '&8[&dAuraChat&8] &aYou are no longer ignoring that player.'
-  no-reply: '&8[&dAuraChat&8] &eYou have no active conversation with an online player.'
-  unavailable: '&8[&dAuraChat&8] &cYou can''t send private messages to that player.'
+  not-online: '{prefix}&cThat player is not online.'
+  ignore-on: '{prefix}&7You are now ignoring that player.'
+  ignore-off: '{prefix}&eYou are no longer ignoring that player.'
+  no-reply: '{prefix}&eYou have no active conversation with an online player.'
+  unavailable: '{prefix}&cYou can''t send private messages to that player.'
+
+  usage-chat: '{prefix}&7Usage: &6/chat <lock|clear>'
+  usage-mute: '{prefix}&7Usage: &6/mute <player>'
+  usage-unmute: '{prefix}&7Usage: &6/unmute <player>'
+  usage-ignore: '{prefix}&7Usage: &6/ignore <player>'
+  usage-msg: '{prefix}&7Usage: &6/msg <player> <message>'
+  usage-reply: '{prefix}&7Usage: &6/reply <message>'
+  private-sent: '&8[&6You &8→ &e{recipient}&8] &r{message}'
+  private-received: '&8[&6{sender} &8→ &eYou&8] &r{message}'

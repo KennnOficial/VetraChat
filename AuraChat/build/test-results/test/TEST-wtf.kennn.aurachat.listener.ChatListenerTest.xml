@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="wtf.kennn.aurachat.listener.ChatListenerTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-04T03:14:51" hostname="GIDEON" time="0.867">
+  <properties/>
+  <testcase name="synchronousChatPreservesOtherRecipientsAndConsole()" classname="wtf.kennn.aurachat.listener.ChatListenerTest" time="0.654"/>
+  <testcase name="timedOutTaskCannotChangeEventWhenExecutedLate()" classname="wtf.kennn.aurachat.listener.ChatListenerTest" time="0.206"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[nov 03, 2026 9:14:52 P. M. wtf.kennn.aurachat.listener.ChatListener onChat
+WARNING: Could not prepare public chat: TimeoutException
+]]></system-err>
+</testsuite>

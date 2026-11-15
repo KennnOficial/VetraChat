@@ -1,60 +1,116 @@
 package wtf.kennn.aurachat.storage;
 
-import java.util.Map;
-import java.util.Set;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.UUID;
-import java.util.Collections;
-
-import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.plugin.java.JavaPlugin;
 import java.io.File;
 import java.io.IOException;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.plugin.java.JavaPlugin;
 
 public final class PlayerState {
     private final JavaPlugin plugin;
-    private final Set<UUID> muted = new HashSet<>();
-    private final Map<UUID, Set<UUID>> ignored = new HashMap<>();
-    private boolean locked;
-    private File stateFile;
-    public PlayerState(JavaPlugin plugin) { this.plugin = plugin; }
-    public void load() {
-        stateFile = new File(plugin.getDataFolder(), "players.yml");
-        var state = YamlConfiguration.loadConfiguration(stateFile);
-        locked = state.getBoolean("locked");
-        for (String id : state.getStringList("muted")) {
-            try { muted.add(UUID.fromString(id)); } catch (IllegalArgumentException ignoredId) { plugin.getLogger().warning("UUID invalido en muted: " + id); }
-        }
-        var section = state.getConfigurationSection("ignored");
-        if (section != null) for (String id : section.getKeys(false)) {
-            try {
-                Set<UUID> entries = new HashSet<>();
-                for (String target : section.getStringList(id)) entries.add(UUID.fromString(target));
-                ignored.put(UUID.fromString(id), entries);
-            } catch (IllegalArgumentException ignoredId) { plugin.getLogger().warning("UUID invalido en ignored: " + id); }
-        }
-    }
-    public boolean isLocked() { return locked; }
-    public void toggleLock() { locked = !locked; }
-    public boolean isMuted(UUID id) { return muted.contains(id); }
-    public void setMuted(UUID id, boolean value) { if (value) muted.add(id); else muted.remove(id); }
-    public boolean toggleIgnore(UUID viewer, UUID source) {
-        Set<UUID> entries = ignored.computeIfAbsent(viewer, key -> new HashSet<>());
-        if (entries.remove(source)) return false;
-        entries.add(source);
-        return true;
-    }
-    public boolean ignores(UUID viewer, UUID source) {
-        return ignored.getOrDefault(viewer, Collections.emptySet()).contains(source);
-    }
-    public void save() {
-        var state = new YamlConfiguration();
-        state.set("locked", locked);
-        state.set("muted", muted.stream().map(UUID::toString).toList());
-        ignored.forEach((id, entries) -> state.set("ignored." + id, entries.stream().map(UUID::toString).toList()));
-        try { state.save(stateFile); }
-        catch (IOException ex) { plugin.getLogger().severe("No se pudieron guardar los datos: " + ex.getMessage()); }
+    private final File file;
+    private final Set<UUID> mutedPlayers = new HashSet<>();
+    private final Map<UUID, Set<UUID>> ignoredPlayers = new HashMap<>();
+    private boolean chatLocked;
+
+    public PlayerState(JavaPlugin plugin) {
+        this.plugin = plugin;
+        this.file = new File(plugin.getDataFolder(), "players.yml");
     }
 
+    public void load() {
+        YamlConfiguration saved = YamlConfiguration.loadConfiguration(file);
+        chatLocked = saved.getBoolean("locked");
+        mutedPlayers.clear();
+        ignoredPlayers.clear();
+        for (String id : saved.getStringList("muted")) {
+            UUID playerId = readId(id);
+            if (playerId != null) {
+                mutedPlayers.add(playerId);
+            }
+        }
+        loadIgnoredPlayers(saved.getConfigurationSection("ignored"));
+    }
+
+    private void loadIgnoredPlayers(ConfigurationSection section) {
+        if (section == null) {
+            return;
+        }
+        for (String id : section.getKeys(false)) {
+            UUID playerId = readId(id);
+            if (playerId == null) {
+                continue;
+            }
+            Set<UUID> targets = new HashSet<>();
+            for (String target : section.getStringList(id)) {
+                UUID targetId = readId(target);
+                if (targetId != null) {
+                    targets.add(targetId);
+                }
+            }
+            ignoredPlayers.put(playerId, targets);
+        }
+    }
+
+    private UUID readId(String value) {
+        try {
+            return UUID.fromString(value);
+        } catch (IllegalArgumentException exception) {
+            plugin.getLogger().warning("Invalid player UUID in players.yml: " + value);
+            return null;
+        }
+    }
+
+    public void save() {
+        YamlConfiguration saved = new YamlConfiguration();
+        saved.set("locked", chatLocked);
+        saved.set("muted", mutedPlayers.stream().map(UUID::toString).toList());
+        for (var entry : ignoredPlayers.entrySet()) {
+            saved.set("ignored." + entry.getKey(), entry.getValue().stream().map(UUID::toString).toList());
+        }
+        try {
+            saved.save(file);
+        } catch (IOException exception) {
+            plugin.getLogger().severe("Could not save players.yml: " + exception.getMessage());
+        }
+    }
+
+    public boolean isLocked() {
+        return chatLocked;
+    }
+
+    public void toggleLock() {
+        chatLocked = !chatLocked;
+    }
+
+    public boolean isMuted(UUID playerId) {
+        return mutedPlayers.contains(playerId);
+    }
+
+    public void setMuted(UUID playerId, boolean muted) {
+        if (muted) {
+            mutedPlayers.add(playerId);
+        } else {
+            mutedPlayers.remove(playerId);
+        }
+    }
+
+    public boolean ignores(UUID viewer, UUID sender) {
+        return ignoredPlayers.getOrDefault(viewer, Collections.emptySet()).contains(sender);
+    }
+
+    public boolean toggleIgnore(UUID viewer, UUID sender) {
+        Set<UUID> targets = ignoredPlayers.computeIfAbsent(viewer, key -> new HashSet<>());
+        if (targets.remove(sender)) {
+            return false;
+        }
+        targets.add(sender);
+        return true;
+    }
 }

@@ -1,44 +1,85 @@
 package wtf.kennn.aurachat.moderation;
 
-import wtf.kennn.aurachat.message.Messages;
-import wtf.kennn.aurachat.storage.PlayerState;
-
-import java.util.Map;
 import java.util.HashMap;
-import java.util.UUID;
 import java.util.Locale;
-
+import java.util.Map;
+import java.util.UUID;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
+import wtf.kennn.aurachat.message.Messages;
+import wtf.kennn.aurachat.storage.PlayerState;
 
 public final class ModerationService {
     private final JavaPlugin plugin;
     private final PlayerState state;
     private final Messages messages;
-    private final Map<UUID, Long> lastSent = new HashMap<>();
+    private final Map<UUID, Long> lastSentAt = new HashMap<>();
     private final Map<UUID, String> lastMessage = new HashMap<>();
+
     public ModerationService(JavaPlugin plugin, PlayerState state, Messages messages) {
-        this.plugin = plugin; this.state = state; this.messages = messages;
-    }
-    public void forget(UUID id) { lastSent.remove(id); lastMessage.remove(id); }
-    public boolean canSpeak(Player player, String text) {
-        if (state.isMuted(player.getUniqueId())) { messages.tell(player, "muted"); return false; }
-        if (!plugin.getConfig().getBoolean("antispam.enabled") || player.hasPermission("aurachat.bypass.antispam")) return true;
-        UUID id = player.getUniqueId();
-        long now = System.currentTimeMillis();
-        long delay = Math.max(0, plugin.getConfig().getLong("antispam.cooldown-seconds", 2)) * 1000;
-        if (now - lastSent.getOrDefault(id, 0L) < delay) { messages.tell(player, "cooldown"); return false; }
-        String normalized = text.strip().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
-        if (plugin.getConfig().getBoolean("antispam.block-repeated") && normalized.equals(lastMessage.get(id))) {
-            messages.tell(player, "repeated"); return false;
-        }
-        long letters = text.codePoints().filter(Character::isLetter).count();
-        long capitals = text.codePoints().filter(Character::isUpperCase).count();
-        if (letters >= plugin.getConfig().getInt("antispam.caps-min-letters", 10)
-                && letters > 0 && capitals * 100.0 / letters > plugin.getConfig().getDouble("antispam.max-caps-percent", 70)) {
-            messages.tell(player, "caps"); return false;
-        }
-        lastSent.put(id, now); lastMessage.put(id, normalized); return true;
+        this.plugin = plugin;
+        this.state = state;
+        this.messages = messages;
     }
 
+    public boolean canSpeak(Player player, String text) {
+        UUID playerId = player.getUniqueId();
+        if (state.isMuted(playerId)) {
+            return reject(player, "muted");
+        }
+        boolean enabled = plugin.getConfig().getBoolean("antispam.enabled");
+        if (!enabled || player.hasPermission("aurachat.bypass.antispam")) {
+            return true;
+        }
+        long now = System.currentTimeMillis();
+        if (isOnCooldown(playerId, now)) {
+            return reject(player, "cooldown");
+        }
+        String normalized = normalize(text);
+        if (isRepeated(playerId, normalized)) {
+            return reject(player, "repeated");
+        }
+        if (hasTooManyCapitals(text)) {
+            return reject(player, "caps");
+        }
+        lastSentAt.put(playerId, now);
+        lastMessage.put(playerId, normalized);
+        return true;
+    }
+
+    private boolean isOnCooldown(UUID playerId, long now) {
+        long seconds = Math.max(0, plugin.getConfig().getLong("antispam.cooldown-seconds", 2));
+        Long previous = lastSentAt.get(playerId);
+        return previous != null && (now - previous) / 1000.0 < seconds;
+    }
+
+    private boolean isRepeated(UUID playerId, String text) {
+        return plugin.getConfig().getBoolean("antispam.block-repeated")
+                && text.equals(lastMessage.get(playerId));
+    }
+
+    private boolean hasTooManyCapitals(String text) {
+        long letters = text.codePoints().filter(Character::isLetter).count();
+        int minimum = plugin.getConfig().getInt("antispam.caps-min-letters", 10);
+        if (letters == 0 || letters < minimum) {
+            return false;
+        }
+        long capitals = text.codePoints().filter(Character::isUpperCase).count();
+        double maximum = plugin.getConfig().getDouble("antispam.max-caps-percent", 70);
+        return capitals * 100.0 / letters > maximum;
+    }
+
+    private String normalize(String text) {
+        return text.strip().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
+    }
+
+    private boolean reject(Player player, String message) {
+        messages.tell(player, message);
+        return false;
+    }
+
+    public void forget(UUID playerId) {
+        lastSentAt.remove(playerId);
+        lastMessage.remove(playerId);
+    }
 }

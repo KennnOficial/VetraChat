@@ -4,25 +4,25 @@ main: wtf.kennn.aurachat.AuraChat
 api-version: '1.21.4'
 authors: [ KennnDev ]
 softdepend: [LuckPerms, PlaceholderAPI, AuraLobby]
-description: Formato de chat, mensajes privados y moderacion.
+description: Custom chat formatting, private messages and moderation.
 commands:
   aurachat:
     description: Show AuraChat help or reload its configuration
     usage: /aurachat <help|reload>
   msg:
-    description: Envia un mensaje privado
+    description: Send a private message
     aliases: [tell, w]
   reply:
-    description: Responde al ultimo mensaje privado
+    description: Reply to your last private conversation
     aliases: [r]
   ignore:
-    description: Alterna ignorar a un jugador
+    description: Toggle ignoring an online player
   mute:
-    description: Silencia a un jugador conectado
+    description: Mute an online player
   unmute:
-    description: Quita el silencio a un jugador conectado
+    description: Unmute an online player
   chat:
-    description: Bloquea o limpia el chat
+    description: Lock or clear public chat
 permissions:
   aurachat.msg:
     default: true
