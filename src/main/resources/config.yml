@@ -1,0 +1,225 @@
+# ============================================================================ #
+#                                                                              #
+#                              V E T R A C H A T                                 #
+#                               by Aura Studio                                 #
+#                                                                              #
+#                    A clean chat. A better conversation.                      #
+#                                                                              #
+# ============================================================================ #
+#
+# Server support : Paper 1.21.4 - 1.21.11 | Java 21
+# Reload command : /vetrachat reload
+# Text styling   : Legacy color codes with &, such as &6, &e, &7 and &l.
+#                  MiniMessage tags are not supported in this configuration.
+#
+# Keep text values quoted. To include an apostrophe inside single quotes,
+# write it twice: 'You don''t have permission.'
+#
+# Missing default options are merged on startup, preserving existing values.
+# Use /vchat admin for live editing. Changes are saved immediately.
+#
+# ============================================================================ #
+#  APPEARANCE AND HELP                                                          #
+# ============================================================================ #
+# Orange/gold (&6), yellow (&e), gray (&7), dark gray (&8), and red (&c) for errors.
+# Change the plugin label once here. This is separate from the LuckPerms prefix.
+#
+appearance:
+  prefix: '&8[&6&lVetraChat&8]&r '
+
+help:
+  border: '&8&m----------------------------------------'
+  title: '&6&lVetraChat &8| &eCommand Help'
+  entry: '&6{command} &8- &7{description}'
+
+# ============================================================================ #
+#  CHAT FORMAT                                                                 #
+# ============================================================================ #
+#
+# Built-in placeholders:
+#   {prefix}  - The player's LuckPerms prefix, or empty if unavailable.
+#   {player}  - The player's account name.
+#   {world}   - The player's current world name.
+#   {message} - The chat message. Keep this placeholder in your format.
+#
+# Optional integrations:
+#   LuckPerms      : Provides {prefix}. Include spacing in the rank prefix.
+#   PlaceholderAPI: Supports %placeholders% with the required expansions.
+#   VetraLobby     : VetraChat takes over its public chat formatter when detected.
+#
+# Players need vetrachat.color to use & color codes in their messages.
+#
+chat:
+  format: '{prefix}&f{player} &6» &r{message}'
+  name:
+    hover:
+      enabled: true
+      lines:
+        - '&6{player}'
+        - '&7World: &e{world}'
+        - '&7Click to send a private message.'
+    click:
+      enabled: true
+      command: '/msg {player} '
+
+# Use /channels to select a channel and /vchat admin to manage everything.
+# Explicit blocked members override grants and permissions. =Name restores inheritance.
+# Public reception: all viewers can read; restricted reception: only permitted members.
+channels:
+  global:
+    display-name: 'Global'
+    enabled: true
+    scope: global
+    restricted: false
+    permission: 'vetrachat.channel.global'
+    icon: GRASS_BLOCK
+    members: []
+    blocked: []
+  local:
+    display-name: 'Local'
+    enabled: true
+    scope: local
+    restricted: false
+    permission: 'vetrachat.channel.local'
+    icon: COMPASS
+    radius: 100
+    format: '&6[L] {prefix}&f{player} &8» &r{message}'
+    members: []
+    blocked: []
+  staff:
+    display-name: 'Staff'
+    enabled: true
+    scope: global
+    restricted: true
+    permission: 'vetrachat.channel.staff'
+    icon: IRON_DOOR
+    format: '&6[Staff] &e{player} &8» &r{message}'
+    members: []
+    blocked: []
+
+mentions:
+  enabled: true
+  highlight: '&6'
+  sound:
+    enabled: true
+    name: 'minecraft:entity.experience_orb.pickup'
+    volume: 0.7
+    pitch: 1.2
+
+menus:
+  admin-title: '&6&lVetraChat &8| Admin'
+  channels-title: '&6Your channels'
+  manage-title: '&6Manage channels'
+  channels-button: '&6Channels'
+  settings-button: '&6All configuration'
+  settings-title: '&6Configuration'
+  player-button: '&ePlayer channels'
+  click: '&7Click to configure.'
+  active: '&aCurrently speaking here'
+  select: '&eClick to activate'
+  edit: '&6Click to edit settings and members'
+  create: '&6Create channel'
+  create-prompt: 'Enter a unique channel ID, e.g. builders'
+  members: '&6Manage members'
+  members-title: '&6Channel members'
+  toggle-member: '&eClick to grant or revoke access'
+  add-member: '&6Grant / revoke by name or UUID'
+  member-prompt: 'Enter +Name to grant, -Name to deny or =Name to inherit permissions (UUID accepted).'
+  edit-value: '&eClick to edit. Lists use | between entries. Use none for an empty permission.'
+  value-prompt: 'Enter a value. Lists use | between entries. Type cancel to return.'
+  retry: 'Try again, or type cancel.'
+  expired: '&eInput expired. Open /vchat admin to try again.'
+  previous: '&ePrevious page'
+  next: '&eNext page'
+  back: '&eBack'
+  cancel: '&eCancel'
+  delete: '&cDelete channel'
+  confirm: '&cConfirm deletion'
+
+# ============================================================================ #
+#  ANTI-SPAM                                                                   #
+# ============================================================================ #
+#
+# Applies to public chat and private messages sent through VetraChat.
+# Both share the same cooldown and last accepted message.
+# Bypass permission: vetrachat.bypass.antispam (granted to operators by default).
+# Muted players cannot send messages even with the anti-spam bypass permission.
+#
+antispam:
+  enabled: true
+
+  # Minimum delay between accepted messages, in seconds. Set to 0 for no delay.
+  cooldown-seconds: 2
+
+  # Reject the previous accepted message, ignoring case and extra whitespace.
+  block-repeated: true
+
+  # Only check uppercase usage when the message contains at least this many letters.
+  caps-min-letters: 10
+
+  # Reject messages above this percentage of uppercase letters (0-100).
+  # Set to 100 to allow any uppercase ratio.
+  max-caps-percent: 70
+
+# ============================================================================ #
+#  MESSAGES                                                                    #
+# ============================================================================ #
+#
+# {prefix} in messages uses appearance.prefix; the chat rank prefix is separate.
+# Help entries support {command} and {description}.
+# Private message templates support {sender}, {recipient} and {message}.
+# Other chat placeholders are only expanded in chat.format.
+#
+messages:
+  # Access and command restrictions.
+  no-permission: '{prefix}&cYou don''t have permission to do that.'
+  players-only: '{prefix}&cOnly players can use this command.'
+  self: '{prefix}&cYou can''t use this command on yourself.'
+
+  # Moderation and public chat availability.
+  muted: '{prefix}&cYou are muted and cannot send messages.'
+  unmuted: '{prefix}&eYou are no longer muted. You can chat again!'
+  locked: '{prefix}&cPublic chat is currently locked.'
+  exempt: '{prefix}&cThat player is exempt from being muted.'
+  updated: '{prefix}&eThe player''s moderation status has been updated.'
+
+  # Anti-spam feedback.
+  cooldown: '{prefix}&ePlease wait before sending another message.'
+  repeated: '{prefix}&ePlease don''t repeat the same message.'
+  caps: '{prefix}&ePlease use fewer capital letters.'
+
+  # Administration and server-wide announcements.
+  reloaded: '{prefix}&eConfiguration reloaded successfully.'
+  chat-locked: '{prefix}&cPublic chat has been locked.'
+  chat-unlocked: '{prefix}&ePublic chat has been unlocked.'
+  chat-cleared: '{prefix}&7The chat has been cleared.'
+
+  # Private messages and ignored players.
+  not-online: '{prefix}&cThat player is not online.'
+  ignore-on: '{prefix}&7You are now ignoring that player.'
+  ignore-off: '{prefix}&eYou are no longer ignoring that player.'
+  no-reply: '{prefix}&eYou have no active conversation with an online player.'
+  unavailable: '{prefix}&cYou can''t send private messages to that player.'
+
+  usage-chat: '{prefix}&7Usage: &6/chat <lock|clear>'
+  usage-mute: '{prefix}&7Usage: &6/mute <player> [duration|permanent] [reason]'
+  usage-unmute: '{prefix}&7Usage: &6/unmute <player>'
+  usage-ignore: '{prefix}&7Usage: &6/ignore <player>'
+  usage-msg: '{prefix}&7Usage: &6/msg <player> <message>'
+  usage-reply: '{prefix}&7Usage: &6/reply <message>'
+  private-sent: '&8[&6You &8→ &e{recipient}&8] &r{message}'
+  private-received: '&8[&6{sender} &8→ &eYou&8] &r{message}'
+  usage-channel: '{prefix}&7Usage: &6/channel <global|local|staff>'
+  usage-msgtoggle: '{prefix}&7Usage: &6/msgtoggle'
+  usage-mentions: '{prefix}&7Usage: &6/mentions'
+  private-off: '{prefix}&ePrivate messages are now disabled.'
+  private-on: '{prefix}&ePrivate messages are now enabled.'
+  mentions-off: '{prefix}&eMention notifications are now disabled.'
+  mentions-on: '{prefix}&eMention notifications are now enabled.'
+  private-unavailable: '{prefix}&cPrivate messages are disabled for you or that player.'
+  channel-unavailable: '{prefix}&cThat channel is disabled or you lack permission. Use /channel global.'
+  channel-global: '{prefix}&eYou are now speaking in global chat.'
+  channel-local: '{prefix}&eYou are now speaking in local chat.'
+  channel-staff: '{prefix}&eYou are now speaking in staff chat.'
+  invalid-duration: '{prefix}&cUse a duration such as 30s, 10m, 1h30m, 7d or permanent.'
+  mute-details: '{prefix}&cMuted for {duration}. Reason: {reason}'

@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="wtf.kennn.aurachat.messaging.PrivateMessageServiceTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-04T03:14:52" hostname="GIDEON" time="0.144">
-  <properties/>
-  <testcase name="ignorePreventsDeliveryBeforeAntispamAndReplyState()" classname="wtf.kennn.aurachat.messaging.PrivateMessageServiceTest" time="0.127"/>
-  <testcase name="deliveryEnablesReplyAndDisconnectRemovesBothDirections()" classname="wtf.kennn.aurachat.messaging.PrivateMessageServiceTest" time="0.016"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>
