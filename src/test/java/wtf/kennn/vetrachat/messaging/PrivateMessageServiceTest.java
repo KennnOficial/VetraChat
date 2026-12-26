@@ -17,7 +17,7 @@ class PrivateMessageServiceTest {
         var state = mock(PlayerState.class);
         var messages = new Messages(fixture.plugin);
         var moderation = mock(ModerationService.class);
-        when(moderation.canSpeak(any(), anyString())).thenReturn(true);
+        when(moderation.review(any(), anyString())).thenAnswer(call -> call.getArgument(1));
         var conversations = new PrivateMessageService(state, messages, moderation);
         try (var bukkit = mockStatic(Bukkit.class)) {
             bukkit.when(() -> Bukkit.getPlayerExact("Bob")).thenReturn(bob);
@@ -62,7 +62,7 @@ class PrivateMessageServiceTest {
         var state = mock(PlayerState.class);
         var messages = mock(Messages.class);
         var moderation = mock(ModerationService.class);
-        when(moderation.canSpeak(any(), anyString())).thenReturn(true);
+        when(moderation.review(any(), anyString())).thenAnswer(call -> call.getArgument(1));
         var conversations = new PrivateMessageService(state, messages, moderation);
         try (var bukkit = mockStatic(Bukkit.class)) {
             bukkit.when(() -> Bukkit.getPlayerExact("Bob")).thenReturn(bob);
@@ -73,6 +73,43 @@ class PrivateMessageServiceTest {
             verify(messages).tell(bob, "private-unavailable");
             conversations.sendTo(alice, "Bob", "Second");
             verify(messages).tell(alice, "private-unavailable");
+        }
+    }
+
+    @Test void vanishedRecipientLooksOffline() {
+        var fixture = new PluginFixture();
+        var alice = fixture.player("Alice");
+        var bob = fixture.player("Bob");
+        when(alice.canSee(bob)).thenReturn(false);
+        var messages = mock(Messages.class);
+        var conversations = new PrivateMessageService(mock(PlayerState.class), messages, mock(ModerationService.class));
+        try (var bukkit = mockStatic(Bukkit.class)) {
+            bukkit.when(() -> Bukkit.getPlayerExact("Bob")).thenReturn(bob);
+            conversations.sendTo(alice, "Bob", "Hello");
+            verify(messages).tell(alice, "not-online");
+            verify(bob, never()).sendMessage(any(Component.class));
+        }
+    }
+
+    @Test void socialSpyNeedsBothTheToggleAndThePermission() {
+        var fixture = new PluginFixture();
+        var alice = fixture.player("Alice");
+        var bob = fixture.player("Bob");
+        var spy = fixture.player("Spy");
+        var demoted = fixture.player("Demoted");
+        var state = mock(PlayerState.class);
+        when(state.socialSpy(any())).thenReturn(true);
+        when(spy.hasPermission("vetrachat.socialspy")).thenReturn(true);
+        when(alice.hasPermission("vetrachat.socialspy")).thenReturn(true);
+        var moderation = mock(ModerationService.class);
+        when(moderation.review(any(), anyString())).thenReturn("Hello");
+        var conversations = new PrivateMessageService(state, new Messages(fixture.plugin), moderation);
+        try (var bukkit = mockStatic(Bukkit.class)) {
+            bukkit.when(() -> Bukkit.getPlayerExact("Bob")).thenReturn(bob);
+            bukkit.when(Bukkit::getOnlinePlayers).thenReturn(java.util.List.of(alice, bob, spy, demoted));
+            conversations.sendTo(alice, "Bob", "Hello");
+            for (var player : java.util.List.of(alice, bob, spy)) verify(player).sendMessage(any(Component.class));
+            verify(demoted, never()).sendMessage(any(Component.class));
         }
     }
 }

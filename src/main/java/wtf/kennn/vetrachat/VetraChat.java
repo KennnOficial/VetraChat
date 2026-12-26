@@ -12,13 +12,18 @@ import wtf.kennn.vetrachat.command.HelpMenu;
 import wtf.kennn.vetrachat.command.IgnoreCommand;
 import wtf.kennn.vetrachat.command.MessageCommand;
 import wtf.kennn.vetrachat.command.MuteCommand;
+import wtf.kennn.vetrachat.command.MuteHistoryCommand;
 import wtf.kennn.vetrachat.command.PublicChatCommand;
 import wtf.kennn.vetrachat.command.RootCommand;
+import wtf.kennn.vetrachat.command.SocialSpyCommand;
 import wtf.kennn.vetrachat.integration.LobbyIntegration;
 import wtf.kennn.vetrachat.listener.ChatListener;
+import wtf.kennn.vetrachat.listener.MuteListener;
 import wtf.kennn.vetrachat.message.Messages;
 import wtf.kennn.vetrachat.messaging.PrivateMessageService;
 import wtf.kennn.vetrachat.moderation.ModerationService;
+import wtf.kennn.vetrachat.moderation.StaffAlerts;
+import wtf.kennn.vetrachat.storage.MuteHistory;
 import wtf.kennn.vetrachat.storage.PlayerState;
 
 public final class VetraChat extends JavaPlugin {
@@ -34,7 +39,10 @@ public final class VetraChat extends JavaPlugin {
         playerState = new PlayerState(this);
         playerState.load();
         Messages messages = new Messages(this);
-        ModerationService moderation = new ModerationService(this, playerState, messages);
+        StaffAlerts alerts = new StaffAlerts(this, messages);
+        MuteHistory history = new MuteHistory(this);
+        history.load();
+        ModerationService moderation = new ModerationService(this, playerState, messages, alerts);
         PrivateMessageService conversations = new PrivateMessageService(playerState, messages, moderation);
         ChatFormatter formatter = new ChatFormatter(this);
         lobbyIntegration = new LobbyIntegration(this);
@@ -50,14 +58,17 @@ public final class VetraChat extends JavaPlugin {
         registerCommand("channels", menus);
         getServer().getPluginManager().registerEvents(menus, this);
         registerCommand("chat", new PublicChatCommand(playerState, messages));
-        registerCommand("mute", new MuteCommand(playerState, messages, true));
-        registerCommand("unmute", new MuteCommand(playerState, messages, false));
+        registerCommand("mute", new MuteCommand(playerState, messages, history, alerts, true));
+        registerCommand("unmute", new MuteCommand(playerState, messages, history, alerts, false));
+        registerCommand("mutehistory", new MuteHistoryCommand(history, messages));
+        registerCommand("socialspy", new SocialSpyCommand(playerState, messages));
         registerCommand("ignore", new IgnoreCommand(playerState, messages));
         registerCommand("msg", new MessageCommand(conversations, messages, false));
         registerCommand("reply", new MessageCommand(conversations, messages, true));
 
         getServer().getPluginManager().registerEvents(
                 new ChatListener(this, playerState, messages, moderation, formatter, conversations), this);
+        getServer().getPluginManager().registerEvents(new MuteListener(this, playerState, moderation, alerts), this);
         getServer().getPluginManager().registerEvents(lobbyIntegration, this);
         lobbyIntegration.refresh();
         getServer().getScheduler().runTaskTimer(this, () -> {

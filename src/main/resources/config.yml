@@ -1,7 +1,7 @@
 # ============================================================================ #
 #                                                                              #
 #                              V E T R A C H A T                                 #
-#                               by Aura Studio                                 #
+#                              by Vetra Studio                                 #
 #                                                                              #
 #                    A clean chat. A better conversation.                      #
 #                                                                              #
@@ -162,6 +162,56 @@ antispam:
   max-caps-percent: 70
 
 # ============================================================================ #
+#  MODERATION                                                                  #
+# ============================================================================ #
+#
+moderation:
+  # Commands that send text to other players without using the public chat.
+  # Muted players cannot use them, and the filter below checks their text.
+  # Namespaced forms such as /minecraft:me are included automatically.
+  chat-commands: [me, say, msg, tell, w, whisper, m, pm, r, reply, teammsg, tm]
+
+# Blocks or censors words, IP addresses and links in public chat and private messages.
+# Bypass permission: vetrachat.bypass.filter (granted to operators by default).
+filter:
+  enabled: true
+
+  # block  : reject the message.
+  # censor : send it with each match replaced. Commands such as /me are always blocked.
+  action: block
+  replacement: '***'
+
+  # Whole words, ignoring case, accents and swaps such as 4 for a.
+  # Use * for any letters: 'idiot*' also matches 'idiots'.
+  words: []
+
+  advertising:
+    block-ips: true
+    block-links: true
+
+    # Links to these domains and their subdomains are allowed.
+    allowed-domains: []
+
+    # Endings treated as links without http:// or www., as in play.example.net
+    endings: [com, net, org, gg, io, xyz, club, online, store, shop, site, info, fun, pro, tk, ml, ga, cf, ly]
+
+# Tell staff with vetrachat.alerts, and the console, about mutes and filtered messages.
+alerts:
+  enabled: true
+
+# Mutes and unmutes kept per player in history.yml, shown by /mutehistory.
+history:
+  max-entries: 50
+
+private-messages:
+  # Played to whoever receives a private message.
+  sound:
+    enabled: true
+    name: 'minecraft:block.note_block.pling'
+    volume: 0.7
+    pitch: 1.5
+
+# ============================================================================ #
 #  MESSAGES                                                                    #
 # ============================================================================ #
 #
@@ -178,6 +228,9 @@ messages:
 
   # Moderation and public chat availability.
   muted: '{prefix}&cYou are muted and cannot send messages.'
+  muted-info: '&7Reason: &f{reason} &8| &7Time left: &f{remaining}'
+  not-muted: '{prefix}&cThat player is not muted.'
+  unknown-player: '{prefix}&cThat player has never joined this server.'
   unmuted: '{prefix}&eYou are no longer muted. You can chat again!'
   locked: '{prefix}&cPublic chat is currently locked.'
   exempt: '{prefix}&cThat player is exempt from being muted.'
@@ -187,6 +240,20 @@ messages:
   cooldown: '{prefix}&ePlease wait before sending another message.'
   repeated: '{prefix}&ePlease don''t repeat the same message.'
   caps: '{prefix}&ePlease use fewer capital letters.'
+
+  # Filter feedback.
+  filtered-word: '{prefix}&cYour message contains a word that is not allowed.'
+  filtered-advertising: '{prefix}&cLinks and server addresses are not allowed.'
+
+  # Staff alerts and mute history.
+  alert-mute: '&8[&6Staff&8] &e{staff} &7muted &e{player} &8(&f{duration}&8)&7: &f{reason}'
+  alert-unmute: '&8[&6Staff&8] &e{staff} &7unmuted &e{player}&7.'
+  alert-exempt: '&8[&6Staff&8] &7The offline mute of &e{player} &7was lifted: they are exempt.'
+  alert-filter: '&8[&6Staff&8] &e{player} &7triggered the filter &8(&f{type}&8)&7: &f{message}'
+  history-title: '{prefix}&7Mute history of &e{player} &8({total})'
+  history-empty: '{prefix}&e{player} &7has no recorded mutes.'
+  history-mute: '&8{date} &c Muted &7by &e{staff} &8(&f{duration}&8)&7: &f{reason}'
+  history-unmute: '&8{date} &a Unmuted &7by &e{staff}'
 
   # Administration and server-wide announcements.
   reloaded: '{prefix}&eConfiguration reloaded successfully.'
@@ -209,7 +276,11 @@ messages:
   usage-reply: '{prefix}&7Usage: &6/reply <message>'
   private-sent: '&8[&6You &8→ &e{recipient}&8] &r{message}'
   private-received: '&8[&6{sender} &8→ &eYou&8] &r{message}'
-  usage-channel: '{prefix}&7Usage: &6/channel <global|local|staff>'
+  private-spy: '&8[&cSpy&8] &6{sender} &8→ &e{recipient}&8: &7{message}'
+  spy-on: '{prefix}&eYou can now see private messages between players.'
+  spy-off: '{prefix}&7You no longer see private messages between players.'
+  usage-mutehistory: '{prefix}&7Usage: &6/mutehistory <player>'
+  usage-channel: '{prefix}&7Usage: &6/channel <{channels}>'
   usage-msgtoggle: '{prefix}&7Usage: &6/msgtoggle'
   usage-mentions: '{prefix}&7Usage: &6/mentions'
   private-off: '{prefix}&ePrivate messages are now disabled.'
@@ -218,6 +289,8 @@ messages:
   mentions-on: '{prefix}&eMention notifications are now enabled.'
   private-unavailable: '{prefix}&cPrivate messages are disabled for you or that player.'
   channel-unavailable: '{prefix}&cThat channel is disabled or you lack permission. Use /channel global.'
+  # Used by channels without their own channel-<id> message.
+  channel-selected: '{prefix}&eYou are now speaking in {channel}.'
   channel-global: '{prefix}&eYou are now speaking in global chat.'
   channel-local: '{prefix}&eYou are now speaking in local chat.'
   channel-staff: '{prefix}&eYou are now speaking in staff chat.'
