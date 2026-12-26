@@ -25,6 +25,8 @@ public final class PluginFixture {
         Player player = mock(Player.class);
         when(player.getUniqueId()).thenReturn(UUID.randomUUID());
         when(player.getName()).thenReturn(name);
+        when(player.canSee(any(Player.class))).thenReturn(true);
+        when(player.getPlayer()).thenReturn(player);
         return player;
     }
 }

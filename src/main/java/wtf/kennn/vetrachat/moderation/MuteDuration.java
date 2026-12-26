@@ -9,6 +9,19 @@ public final class MuteDuration {
     private MuteDuration() {
     }
 
+    /** Writes the time from one instant to another, such as "1d 2h", or "permanent" when it never expires. */
+    public static String format(long expires, long from) {
+        if (expires <= 0) return "permanent";
+        long seconds = Math.max(1, Math.ceilDiv(expires - from, 1000L));
+        long[] amounts = {seconds / 86_400, seconds / 3600 % 24, seconds / 60 % 60, seconds % 60};
+        String units = "dhms";
+        StringBuilder text = new StringBuilder();
+        for (int index = 0; index < amounts.length; index++) {
+            if (amounts[index] > 0) text.append(text.isEmpty() ? "" : " ").append(amounts[index]).append(units.charAt(index));
+        }
+        return text.toString();
+    }
+
     public static long milliseconds(String input) {
         var matcher = PART.matcher(input.toLowerCase(Locale.ROOT));
         long total = 0;

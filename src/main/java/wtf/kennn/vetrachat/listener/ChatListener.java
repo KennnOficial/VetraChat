@@ -91,9 +91,11 @@ public final class ChatListener implements Listener {
             return null;
         }
         String text = PlainTextComponentSerializer.plainText().serialize(event.message());
-        if (!moderation.canSpeak(sender, text)) {
+        String accepted = moderation.review(sender, text);
+        if (accepted == null) {
             return null;
         }
+        Component body = accepted.equals(text) ? event.message() : Component.text(accepted);
         Set<Audience> hiddenRecipients = new HashSet<>();
         for (Audience viewer : event.viewers()) {
             if (!channels.canReceive(sender, viewer, channel)) {
@@ -102,8 +104,8 @@ public final class ChatListener implements Listener {
         }
         Set<Audience> recipients = new HashSet<>(event.viewers());
         recipients.removeAll(hiddenRecipients);
-        Component rendered = formatter.format(sender, event.message(), channel, mentions);
-        Runnable notification = mentions.enabled(sender) ? () -> mentions.notifyRecipients(sender, text, recipients) : null;
+        Component rendered = formatter.format(sender, body, channel, mentions);
+        Runnable notification = mentions.enabled(sender) ? () -> mentions.notifyRecipients(sender, accepted, recipients) : null;
         return new PreparedChat(rendered, hiddenRecipients, notification);
     }
 

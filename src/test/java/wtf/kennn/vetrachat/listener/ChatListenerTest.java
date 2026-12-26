@@ -42,7 +42,7 @@ class ChatListenerTest {
         when(alice.hasPermission("vetrachat.channel.global")).thenReturn(true);
         when(event.message()).thenReturn(Component.text("Hello"));
         when(event.viewers()).thenReturn(viewers);
-        when(moderation.canSpeak(alice, "Hello")).thenReturn(true);
+        when(moderation.review(alice, "Hello")).thenReturn("Hello");
         when(state.ignores(bob.getUniqueId(), alice.getUniqueId())).thenReturn(true);
         when(formatter.format(eq(alice), eq(Component.text("Hello")), eq("global"), any())).thenReturn(Component.text("Rendered"));
         listener.onChat(event);
