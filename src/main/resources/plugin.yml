@@ -1,0 +1,65 @@
+name: VetraChat
+version: '${version}'
+main: wtf.kennn.vetrachat.VetraChat
+api-version: '1.21.4'
+authors: [ Vetra Studio ]
+softdepend: [LuckPerms, PlaceholderAPI, VetraLobby]
+description: Custom chat formatting, private messages and moderation.
+commands:
+  vetrachat:
+    description: Show VetraChat help or reload its configuration
+    usage: /vchat <help|admin|reload>
+    aliases: [vchat]
+  channels:
+    description: Open the channel selector
+  channel:
+    description: Select global, local or staff chat
+    aliases: [ch]
+  staffchat:
+    description: Toggle staff chat or send one staff message
+    aliases: [sc]
+  msgtoggle:
+    description: Toggle incoming private messages
+  mentions:
+    description: Toggle mention notifications
+  msg:
+    description: Send a private message
+    aliases: [tell, w]
+  reply:
+    description: Reply to your last private conversation
+    aliases: [r]
+  ignore:
+    description: Toggle ignoring an online player
+  mute:
+    description: Mute an online player
+  unmute:
+    description: Unmute an online player
+  chat:
+    description: Lock or clear public chat
+permissions:
+  vetrachat.msg:
+    default: true
+  vetrachat.ignore:
+    default: true
+  vetrachat.color:
+    default: op
+  vetrachat.admin:
+    default: op
+  vetrachat.moderate:
+    default: op
+  vetrachat.bypass.antispam:
+    default: op
+  vetrachat.bypass.lock:
+    default: op
+  vetrachat.mute.exempt:
+    default: op
+  vetrachat.channel.global:
+    default: true
+  vetrachat.channel.local:
+    default: true
+  vetrachat.channel.staff:
+    default: op
+  vetrachat.msgtoggle:
+    default: true
+  vetrachat.mentions:
+    default: true
