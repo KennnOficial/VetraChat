@@ -31,9 +31,18 @@ commands:
   ignore:
     description: Toggle ignoring an online player
   mute:
-    description: Mute an online player
+    description: Mute a player, even while offline
   unmute:
-    description: Unmute an online player
+    description: Unmute a player, even while offline
+  mutehistory:
+    description: Show a player's past mutes
+    aliases: [mutelog]
+  chatgames:
+    description: Show the chat games ranking, or run and configure games
+    aliases: [cg, juegos]
+  socialspy:
+    description: Toggle reading other players' private messages
+    aliases: [spy]
   chat:
     description: Lock or clear public chat
 permissions:
@@ -48,6 +57,14 @@ permissions:
   vetrachat.moderate:
     default: op
   vetrachat.bypass.antispam:
+    default: op
+  vetrachat.bypass.filter:
+    default: op
+  vetrachat.games.play:
+    default: true
+  vetrachat.alerts:
+    default: op
+  vetrachat.socialspy:
     default: op
   vetrachat.bypass.lock:
     default: op

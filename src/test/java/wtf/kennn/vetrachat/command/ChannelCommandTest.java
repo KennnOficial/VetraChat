@@ -31,4 +31,23 @@ class ChannelCommandTest {
         assertThrows(IllegalStateException.class, () -> handler.onCommand(alice, command, "sc", new String[]{"Secret"}));
         assertEquals("local", state.channel(alice.getUniqueId()));
     }
+
+    @Test void customChannelsUseTheConfiguredSelectionMessage() {
+        var fixture = new PluginFixture();
+        when(fixture.plugin.getDataFolder()).thenReturn(directory.toFile());
+        fixture.config.set("channels.builders.display-name", "Builders");
+        var alice = fixture.player("Alice");
+        when(alice.hasPermission(anyString())).thenReturn(true);
+        var state = new PlayerState(fixture.plugin);
+        var handler = new ChannelCommand(new ChannelService(fixture.plugin, state), state, new Messages(fixture.plugin));
+        var command = mock(Command.class);
+        when(command.getName()).thenReturn("channel");
+        handler.onCommand(alice, command, "ch", new String[]{"builders"});
+        handler.onCommand(alice, command, "ch", new String[0]);
+        var sent = org.mockito.ArgumentCaptor.forClass(net.kyori.adventure.text.Component.class);
+        verify(alice, times(2)).sendMessage(sent.capture());
+        var plain = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText();
+        assertTrue(plain.serialize(sent.getAllValues().get(0)).endsWith("You are now speaking in Builders."));
+        assertTrue(plain.serialize(sent.getAllValues().get(1)).endsWith("<global|local|staff|builders>"));
+    }
 }

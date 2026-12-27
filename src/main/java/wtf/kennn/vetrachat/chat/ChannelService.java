@@ -56,7 +56,7 @@ public final class ChannelService {
     }
 
     public void membership(String id, String uuid, boolean grant) {
-        if (!ids().contains(id)) throw new IllegalArgumentException("Channel no longer exists.");
+        if (!ids().contains(id)) throw new IllegalArgumentException("error-channel-gone");
         var config = plugin.getConfig();
         String path = "channels." + id;
         var members = new ArrayList<>(config.getStringList(path + ".members"));
@@ -70,7 +70,7 @@ public final class ChannelService {
     }
 
     public void inherit(String id, String uuid) {
-        if (!ids().contains(id)) throw new IllegalArgumentException("Channel no longer exists.");
+        if (!ids().contains(id)) throw new IllegalArgumentException("error-channel-gone");
         for (String key : List.of("members", "blocked")) {
             var entries = new ArrayList<>(plugin.getConfig().getStringList("channels." + id + "." + key));
             entries.remove(uuid);
@@ -81,7 +81,7 @@ public final class ChannelService {
 
     public void create(String id, Player creator) {
         if (!id.matches("[a-z][a-z0-9_-]{0,23}") || ids().contains(id)) {
-            throw new IllegalArgumentException("Use a unique ID: lowercase letters, numbers, _ or - (max 24).");
+            throw new IllegalArgumentException("error-channel-id");
         }
         String path = "channels." + id;
         var config = plugin.getConfig();

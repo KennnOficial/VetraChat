@@ -20,12 +20,12 @@ class InteractiveNameTest {
         fixture.config.set("chat.format", "{player} > {message}");
         try (var bukkit = mockStatic(Bukkit.class)) {
             bukkit.when(Bukkit::getPluginManager).thenReturn(mock(PluginManager.class));
-            var result = new ChatFormatter(fixture.plugin).format(alice, Component.text("Hi {player}"));
+            var result = new ChatFormatter(fixture.plugin, new wtf.kennn.vetrachat.language.Languages(fixture.plugin)).format(alice, Component.text("Hi {player}"));
             assertEquals("Alice > Hi {player}", PlainTextComponentSerializer.plainText().serialize(result));
             assertTrue(hasClick(result));
             fixture.config.set("chat.name.click.enabled", false);
             fixture.config.set("chat.name.hover.enabled", false);
-            var plain = new ChatFormatter(fixture.plugin).format(alice, Component.text("Hi"));
+            var plain = new ChatFormatter(fixture.plugin, new wtf.kennn.vetrachat.language.Languages(fixture.plugin)).format(alice, Component.text("Hi"));
             assertFalse(hasClick(plain));
         }
     }

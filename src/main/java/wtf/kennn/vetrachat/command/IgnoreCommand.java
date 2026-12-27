@@ -33,7 +33,7 @@ public final class IgnoreCommand implements CommandExecutor, TabCompleter {
             return true;
         }
         Player target = Bukkit.getPlayerExact(args[0]);
-        if (target == null) {
+        if (target == null || !player.canSee(target)) {
             messages.tell(sender, "not-online");
             return true;
         }

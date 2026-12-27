@@ -10,14 +10,17 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import wtf.kennn.vetrachat.integration.LuckPermsHook;
 import wtf.kennn.vetrachat.integration.PlaceholderHook;
+import wtf.kennn.vetrachat.language.Languages;
 
 public final class ChatFormatter {
     private final JavaPlugin plugin;
     private final LuckPermsHook ranks;
     private final PlaceholderHook placeholders;
+    private final Languages languages;
     private final LegacyComponentSerializer colors = LegacyComponentSerializer.legacyAmpersand();
 
-    public ChatFormatter(JavaPlugin plugin) {
+    public ChatFormatter(JavaPlugin plugin, Languages languages) {
+        this.languages = languages;
         this.plugin = plugin;
         this.ranks = new LuckPermsHook(plugin);
         this.placeholders = new PlaceholderHook(plugin);
@@ -47,6 +50,8 @@ public final class ChatFormatter {
         Component name = Component.text(player.getName());
         if (plugin.getConfig().getBoolean("chat.name.hover.enabled", true)) {
             String hover = String.join("\n", plugin.getConfig().getStringList("chat.name.hover.lines"));
+            // One rendered name is shared by every viewer, so it uses the default language.
+            if (hover.isBlank()) hover = languages.text(Languages.defaultCode(plugin), "chat.hover").replace("|", "\n");
             hover = placeholders.expand(player, hover.replace("{player}", player.getName())
                     .replace("{world}", player.getWorld().getName()).replace("{prefix}", ranks.prefix(player)));
             name = name.hoverEvent(HoverEvent.showText(colors.deserialize(hover)));

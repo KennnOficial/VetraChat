@@ -21,6 +21,8 @@ public final class PlayerState {
     private final Map<UUID, String> muteReasons = new HashMap<>();
     private final Set<UUID> privateDisabled = new HashSet<>();
     private final Set<UUID> mentionsDisabled = new HashSet<>();
+    private final Set<UUID> socialSpies = new HashSet<>();
+    private final Set<UUID> offlineMutes = new HashSet<>();
     private final Map<UUID, String> channels = new HashMap<>();
     private boolean chatLocked;
 
@@ -38,6 +40,16 @@ public final class PlayerState {
         privateDisabled.clear();
         mentionsDisabled.clear();
         channels.clear();
+        socialSpies.clear();
+        offlineMutes.clear();
+        for (String id : saved.getStringList("social-spies")) {
+            UUID key = readId(id);
+            if (key != null) socialSpies.add(key);
+        }
+        for (String id : saved.getStringList("offline-mutes")) {
+            UUID key = readId(id);
+            if (key != null) offlineMutes.add(key);
+        }
         for (String id : saved.getStringList("private-disabled")) {
             UUID key = readId(id);
             if (key != null) privateDisabled.add(key);
@@ -56,7 +68,7 @@ public final class PlayerState {
             UUID key = readId(id);
             if (key != null) {
                 muteExpiry.put(key, penalties.getLong(id + ".expires"));
-                muteReasons.put(key, penalties.getString(id + ".reason", "No reason provided."));
+                muteReasons.put(key, penalties.getString(id + ".reason", ""));
             }
         }
         ignoredPlayers.clear();
@@ -103,6 +115,8 @@ public final class PlayerState {
         saved.set("locked", chatLocked);
         saved.set("private-disabled", privateDisabled.stream().map(UUID::toString).toList());
         saved.set("mentions-disabled", mentionsDisabled.stream().map(UUID::toString).toList());
+        saved.set("social-spies", socialSpies.stream().map(UUID::toString).toList());
+        saved.set("offline-mutes", offlineMutes.stream().map(UUID::toString).toList());
         channels.forEach((id, channel) -> saved.set("channels." + id, channel));
         muteExpiry.forEach((id, expiry) -> {
             saved.set("mute-details." + id + ".expires", expiry);
@@ -139,6 +153,7 @@ public final class PlayerState {
         mutedPlayers.add(playerId);
         muteExpiry.put(playerId, expires);
         muteReasons.put(playerId, reason);
+        offlineMutes.remove(playerId);
     }
 
     public Set<UUID> expireMutes() {
@@ -155,7 +170,7 @@ public final class PlayerState {
     }
 
     public String muteReason(UUID playerId) {
-        return muteReasons.getOrDefault(playerId, "No reason provided.");
+        return muteReasons.getOrDefault(playerId, "");
     }
 
     public long muteExpires(UUID playerId) {
@@ -164,6 +179,11 @@ public final class PlayerState {
 
     public boolean privateDisabled(UUID playerId) { return privateDisabled.contains(playerId); }
     public boolean mentionsDisabled(UUID playerId) { return mentionsDisabled.contains(playerId); }
+    public boolean socialSpy(UUID playerId) { return socialSpies.contains(playerId); }
+    public boolean toggleSocialSpy(UUID playerId) { return toggle(socialSpies, playerId); }
+    /** Marks a mute given while the player was offline, until takeOfflineMute checks it. */
+    public void markOfflineMute(UUID playerId) { offlineMutes.add(playerId); }
+    public boolean takeOfflineMute(UUID playerId) { return offlineMutes.remove(playerId); }
     public boolean togglePrivate(UUID playerId) { return toggle(privateDisabled, playerId); }
     public boolean toggleMentions(UUID playerId) { return toggle(mentionsDisabled, playerId); }
     public String channel(UUID playerId) { return channels.getOrDefault(playerId, "global"); }
@@ -178,6 +198,7 @@ public final class PlayerState {
     public void setMuted(UUID playerId, boolean muted) {
         muteExpiry.remove(playerId);
         muteReasons.remove(playerId);
+        offlineMutes.remove(playerId);
         if (muted) {
             mutedPlayers.add(playerId);
         } else {

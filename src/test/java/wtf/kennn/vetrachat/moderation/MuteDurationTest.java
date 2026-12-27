@@ -12,4 +12,11 @@ class MuteDurationTest {
         }
         assertThrows(ArithmeticException.class, () -> MuteDuration.milliseconds("9223372036854775807w"));
     }
+
+    @Test void formatsRemainingTime() {
+        assertEquals("permanent", MuteDuration.format(0, 5_000));
+        assertEquals("1d 2h", MuteDuration.format(93_600_000, 0));
+        assertEquals("1m 1s", MuteDuration.format(60_001, 0));
+        assertEquals("1s", MuteDuration.format(1, 5_000));
+    }
 }

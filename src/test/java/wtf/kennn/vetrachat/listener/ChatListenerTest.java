@@ -29,7 +29,8 @@ class ChatListenerTest {
     private final ModerationService moderation = mock(ModerationService.class);
     private final ChatFormatter formatter = mock(ChatFormatter.class);
     private final PrivateMessageService conversations = mock(PrivateMessageService.class);
-    private final ChatListener listener = new ChatListener(fixture.plugin, state, messages, moderation, formatter, conversations);
+    private final wtf.kennn.vetrachat.game.GameService games = mock(wtf.kennn.vetrachat.game.GameService.class);
+    private final ChatListener listener = new ChatListener(fixture.plugin, state, messages, moderation, formatter, conversations, games);
 
     @Test void synchronousChatPreservesOtherRecipientsAndConsole() {
         var alice = fixture.player("Alice");
@@ -42,7 +43,7 @@ class ChatListenerTest {
         when(alice.hasPermission("vetrachat.channel.global")).thenReturn(true);
         when(event.message()).thenReturn(Component.text("Hello"));
         when(event.viewers()).thenReturn(viewers);
-        when(moderation.canSpeak(alice, "Hello")).thenReturn(true);
+        when(moderation.review(alice, "Hello")).thenReturn("Hello");
         when(state.ignores(bob.getUniqueId(), alice.getUniqueId())).thenReturn(true);
         when(formatter.format(eq(alice), eq(Component.text("Hello")), eq("global"), any())).thenReturn(Component.text("Rendered"));
         listener.onChat(event);
@@ -76,6 +77,27 @@ class ChatListenerTest {
         verify(event, never()).renderer(any());
         verify(event, never()).setCancelled(anyBoolean());
     }
+    @Test void winningAnswerSkipsAntispamAndIsNotShownButMutedAndStaffMessagesNeverPlay() {
+        var alice = fixture.player("Alice");
+        when(alice.hasPermission(anyString())).thenReturn(true);
+        when(state.channel(alice.getUniqueId())).thenReturn("global");
+        when(games.answer(eq(alice), eq("Mars"), anyLong())).thenReturn(true);
+        var event = mock(AsyncChatEvent.class);
+        when(event.getPlayer()).thenReturn(alice);
+        when(event.message()).thenReturn(Component.text("Mars"));
+        listener.onChat(event);
+        verify(event).setCancelled(true);
+        verifyNoInteractions(moderation);
+        clearInvocations(games);
+        when(state.isMuted(alice.getUniqueId())).thenReturn(true);
+        listener.onChat(event);
+        when(state.isMuted(alice.getUniqueId())).thenReturn(false);
+        when(state.channel(alice.getUniqueId())).thenReturn("staff");
+        listener.onChat(event);
+        verifyNoInteractions(games);
+        verify(moderation, times(2)).review(alice, "Mars");
+    }
+
     @Test void lostPrivateChannelAccessNeverResendsTheMessageToGlobal() {
         var alice = fixture.player("Alice");
         when(state.channel(alice.getUniqueId())).thenReturn("deleted-room");

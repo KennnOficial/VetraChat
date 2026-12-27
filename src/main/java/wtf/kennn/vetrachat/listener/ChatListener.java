@@ -22,6 +22,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import wtf.kennn.vetrachat.chat.ChatFormatter;
 import wtf.kennn.vetrachat.chat.ChannelService;
 import wtf.kennn.vetrachat.chat.MentionService;
+import wtf.kennn.vetrachat.game.GameService;
 import wtf.kennn.vetrachat.message.Messages;
 import wtf.kennn.vetrachat.messaging.PrivateMessageService;
 import wtf.kennn.vetrachat.moderation.ModerationService;
@@ -38,10 +39,11 @@ public final class ChatListener implements Listener {
     private final ModerationService moderation;
     private final ChatFormatter formatter;
     private final PrivateMessageService conversations;
+    private final GameService games;
 
     public ChatListener(JavaPlugin plugin, PlayerState state, Messages messages,
                         ModerationService moderation, ChatFormatter formatter,
-                        PrivateMessageService conversations) {
+                        PrivateMessageService conversations, GameService games) {
         this.plugin = plugin;
         this.channels = new ChannelService(plugin, state);
         this.mentions = new MentionService(plugin, state);
@@ -50,6 +52,7 @@ public final class ChatListener implements Listener {
         this.moderation = moderation;
         this.formatter = formatter;
         this.conversations = conversations;
+        this.games = games;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -91,9 +94,16 @@ public final class ChatListener implements Listener {
             return null;
         }
         String text = PlainTextComponentSerializer.plainText().serialize(event.message());
-        if (!moderation.canSpeak(sender, text)) {
+        // Before the anti-spam, which would reject quick guesses. The winning message is replaced by the announcement.
+        if (!state.isMuted(sender.getUniqueId()) && !channels.restricted(channel)
+                && games.answer(sender, text, System.currentTimeMillis())) {
             return null;
         }
+        String accepted = moderation.review(sender, text);
+        if (accepted == null) {
+            return null;
+        }
+        Component body = accepted.equals(text) ? event.message() : Component.text(accepted);
         Set<Audience> hiddenRecipients = new HashSet<>();
         for (Audience viewer : event.viewers()) {
             if (!channels.canReceive(sender, viewer, channel)) {
@@ -102,8 +112,8 @@ public final class ChatListener implements Listener {
         }
         Set<Audience> recipients = new HashSet<>(event.viewers());
         recipients.removeAll(hiddenRecipients);
-        Component rendered = formatter.format(sender, event.message(), channel, mentions);
-        Runnable notification = mentions.enabled(sender) ? () -> mentions.notifyRecipients(sender, text, recipients) : null;
+        Component rendered = formatter.format(sender, body, channel, mentions);
+        Runnable notification = mentions.enabled(sender) ? () -> mentions.notifyRecipients(sender, accepted, recipients) : null;
         return new PreparedChat(rendered, hiddenRecipients, notification);
     }
 

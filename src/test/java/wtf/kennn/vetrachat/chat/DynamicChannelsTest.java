@@ -59,7 +59,7 @@ class DynamicChannelsTest {
         assertTrue(config.contains("channels.staff.restricted"));
         assertTrue(config.contains("chat.name.hover.lines"));
         assertTrue(config.contains("mentions.sound.name"));
-        assertTrue(config.contains("menus.admin-title"));
+        assertTrue(config.contains("language.default"));
         assertFalse(config.getString("chat.format").contains("\u00c2"));
     }
 }

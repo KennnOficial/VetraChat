@@ -14,13 +14,13 @@ import static org.mockito.Mockito.*;
 class MessagesTest {
     @Test void insertsUserTextWithoutExpandingItsPlaceholders() {
         PluginFixture fixture = new PluginFixture();
-        fixture.config.set("messages.private-sent", "{message} | {sender}");
         Messages messages = new Messages(fixture.plugin);
+        messages.languages().put("en", "messages.private-sent", "{message} | {sender}");
         var values = new LinkedHashMap<String, Component>();
         values.put("message", Component.text("Hello {sender} &c<red>"));
         values.put("sender", Component.text("Alice"));
         CommandSender recipient = mock(CommandSender.class);
-        messages.sendTemplate(recipient, "messages.private-sent", "", values);
+        messages.sendTemplate(recipient, "messages.private-sent", values);
         var result = ArgumentCaptor.forClass(Component.class);
         verify(recipient).sendMessage(result.capture());
         assertEquals("Hello {sender} &c<red> | Alice",
@@ -31,10 +31,10 @@ class MessagesTest {
         PluginFixture fixture = new PluginFixture();
         Messages messages = new Messages(fixture.plugin);
         String rendered = LegacyComponentSerializer.legacyAmpersand()
-                .serialize(messages.configured("messages.reloaded", ""));
+                .serialize(messages.configured(mock(CommandSender.class), "messages.reloaded"));
         assertTrue(rendered.contains("&6&lVetraChat"));
-        fixture.config.set("messages.reloaded", "&dMy original message");
+        messages.languages().put("en", "messages.reloaded", "&dMy original message");
         assertEquals("My original message", PlainTextComponentSerializer.plainText()
-                .serialize(messages.configured("messages.reloaded", "")));
+                .serialize(messages.configured(mock(CommandSender.class), "messages.reloaded")));
     }
 }

@@ -17,6 +17,7 @@ public final class PluginFixture {
     public PluginFixture() {
         var input = Objects.requireNonNull(getClass().getResourceAsStream("/config.yml"));
         config = YamlConfiguration.loadConfiguration(new InputStreamReader(input, StandardCharsets.UTF_8));
+        config.set("language.default", "en");
         when(plugin.getConfig()).thenReturn(config);
         when(plugin.getLogger()).thenReturn(Logger.getLogger("VetraChatTest"));
     }
@@ -25,6 +26,8 @@ public final class PluginFixture {
         Player player = mock(Player.class);
         when(player.getUniqueId()).thenReturn(UUID.randomUUID());
         when(player.getName()).thenReturn(name);
+        when(player.canSee(any(Player.class))).thenReturn(true);
+        when(player.getPlayer()).thenReturn(player);
         return player;
     }
 }

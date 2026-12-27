@@ -24,7 +24,7 @@ public final class PrivateMessageService {
 
     public void sendTo(Player sender, String recipientName, String text) {
         Player recipient = Bukkit.getPlayerExact(recipientName);
-        if (recipient == null) {
+        if (recipient == null || !sender.canSee(recipient)) {
             messages.tell(sender, "not-online");
             return;
         }
@@ -60,19 +60,25 @@ public final class PrivateMessageService {
             messages.tell(sender, "unavailable");
             return;
         }
-        if (!moderation.canSpeak(sender, text)) {
+        String accepted = moderation.review(sender, text);
+        if (accepted == null) {
             return;
         }
         Component body = sender.hasPermission("vetrachat.color")
-                ? messages.color(text) : Component.text(text);
+                ? messages.color(accepted) : Component.text(accepted);
         Map<String, Component> values = Map.of(
                 "sender", Component.text(sender.getName()),
                 "recipient", Component.text(recipient.getName()),
                 "message", body);
-        messages.sendTemplate(sender, "messages.private-sent",
-                "&8[&6You &8→ &e{recipient}&8] &r{message}", values);
-        messages.sendTemplate(recipient, "messages.private-received",
-                "&8[&6{sender} &8→ &eYou&8] &r{message}", values);
+        messages.sendTemplate(sender, "messages.private-sent", values);
+        messages.sendTemplate(recipient, "messages.private-received", values);
+        messages.sound(recipient, "private-messages.sound");
+        for (Player viewer : Bukkit.getOnlinePlayers()) {
+            if (!viewer.equals(sender) && !viewer.equals(recipient) && state.socialSpy(viewer.getUniqueId())
+                    && viewer.hasPermission("vetrachat.socialspy")) {
+                messages.sendTemplate(viewer, "messages.private-spy", values);
+            }
+        }
         lastContact.put(senderId, recipientId);
         lastContact.put(recipientId, senderId);
     }

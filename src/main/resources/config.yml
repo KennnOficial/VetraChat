@@ -1,7 +1,7 @@
 # ============================================================================ #
 #                                                                              #
 #                              V E T R A C H A T                                 #
-#                               by Aura Studio                                 #
+#                              by Vetra Studio                                 #
 #                                                                              #
 #                    A clean chat. A better conversation.                      #
 #                                                                              #
@@ -19,18 +19,27 @@
 # Use /vchat admin for live editing. Changes are saved immediately.
 #
 # ============================================================================ #
-#  APPEARANCE AND HELP                                                          #
+#  LANGUAGE                                                                    #
+# ============================================================================ #
+#
+# Every message, menu and help text is in the lang folder: es.yml, en.yml and pt.yml.
+# Edit them there or in game with /vchat admin.
+#
+language:
+  # es, en or pt. Used by the console, chat games and players with any other language.
+  default: es
+
+  # Show messages and menus in the language of each player's Minecraft, if available.
+  use-client-language: true
+
+# ============================================================================ #
+#  APPEARANCE                                                                   #
 # ============================================================================ #
 # Orange/gold (&6), yellow (&e), gray (&7), dark gray (&8), and red (&c) for errors.
 # Change the plugin label once here. This is separate from the LuckPerms prefix.
 #
 appearance:
   prefix: '&8[&6&lVetraChat&8]&r '
-
-help:
-  border: '&8&m----------------------------------------'
-  title: '&6&lVetraChat &8| &eCommand Help'
-  entry: '&6{command} &8- &7{description}'
 
 # ============================================================================ #
 #  CHAT FORMAT                                                                 #
@@ -54,10 +63,8 @@ chat:
   name:
     hover:
       enabled: true
-      lines:
-        - '&6{player}'
-        - '&7World: &e{world}'
-        - '&7Click to send a private message.'
+      # Leave empty to use chat.hover from the default language.
+      lines: []
     click:
       enabled: true
       command: '/msg {player} '
@@ -106,36 +113,6 @@ mentions:
     volume: 0.7
     pitch: 1.2
 
-menus:
-  admin-title: '&6&lVetraChat &8| Admin'
-  channels-title: '&6Your channels'
-  manage-title: '&6Manage channels'
-  channels-button: '&6Channels'
-  settings-button: '&6All configuration'
-  settings-title: '&6Configuration'
-  player-button: '&ePlayer channels'
-  click: '&7Click to configure.'
-  active: '&aCurrently speaking here'
-  select: '&eClick to activate'
-  edit: '&6Click to edit settings and members'
-  create: '&6Create channel'
-  create-prompt: 'Enter a unique channel ID, e.g. builders'
-  members: '&6Manage members'
-  members-title: '&6Channel members'
-  toggle-member: '&eClick to grant or revoke access'
-  add-member: '&6Grant / revoke by name or UUID'
-  member-prompt: 'Enter +Name to grant, -Name to deny or =Name to inherit permissions (UUID accepted).'
-  edit-value: '&eClick to edit. Lists use | between entries. Use none for an empty permission.'
-  value-prompt: 'Enter a value. Lists use | between entries. Type cancel to return.'
-  retry: 'Try again, or type cancel.'
-  expired: '&eInput expired. Open /vchat admin to try again.'
-  previous: '&ePrevious page'
-  next: '&eNext page'
-  back: '&eBack'
-  cancel: '&eCancel'
-  delete: '&cDelete channel'
-  confirm: '&cConfirm deletion'
-
 # ============================================================================ #
 #  ANTI-SPAM                                                                   #
 # ============================================================================ #
@@ -162,64 +139,182 @@ antispam:
   max-caps-percent: 70
 
 # ============================================================================ #
-#  MESSAGES                                                                    #
+#  MODERATION                                                                  #
 # ============================================================================ #
 #
-# {prefix} in messages uses appearance.prefix; the chat rank prefix is separate.
-# Help entries support {command} and {description}.
-# Private message templates support {sender}, {recipient} and {message}.
-# Other chat placeholders are only expanded in chat.format.
+moderation:
+  # Commands that send text to other players without using the public chat.
+  # Muted players cannot use them, and the filter below checks their text.
+  # Namespaced forms such as /minecraft:me are included automatically.
+  chat-commands: [me, say, msg, tell, w, whisper, m, pm, r, reply, teammsg, tm]
+
+# Blocks or censors words, IP addresses and links in public chat and private messages.
+# Bypass permission: vetrachat.bypass.filter (granted to operators by default).
+filter:
+  enabled: true
+
+  # block  : reject the message.
+  # censor : send it with each match replaced. Commands such as /me are always blocked.
+  action: block
+  replacement: '***'
+
+  # Whole words, ignoring case, accents and swaps such as 4 for a.
+  # Use * for any letters: 'idiot*' also matches 'idiots'.
+  words: []
+
+  advertising:
+    block-ips: true
+    block-links: true
+
+    # Links to these domains and their subdomains are allowed.
+    allowed-domains: []
+
+    # Endings treated as links without http:// or www., as in play.example.net
+    endings: [com, net, org, gg, io, xyz, club, online, store, shop, site, info, fun, pro, tk, ml, ga, cf, ly]
+
+# Tell staff with vetrachat.alerts, and the console, about mutes and filtered messages.
+alerts:
+  enabled: true
+
+# Mutes and unmutes kept per player in history.yml, shown by /mutehistory.
+history:
+  max-entries: 50
+
+private-messages:
+  # Played to whoever receives a private message.
+  sound:
+    enabled: true
+    name: 'minecraft:block.note_block.pling'
+    volume: 0.7
+    pitch: 1.5
+
+# ============================================================================ #
+#  CHAT GAMES                                                                  #
+# ============================================================================ #
 #
-messages:
-  # Access and command restrictions.
-  no-permission: '{prefix}&cYou don''t have permission to do that.'
-  players-only: '{prefix}&cOnly players can use this command.'
-  self: '{prefix}&cYou can''t use this command on yourself.'
+# The first player to write the answer in a public channel wins.
+# Case, accents and punctuation around the answer are ignored.
+# Edit everything in game with /chatgames menu. Start one with /chatgames start [type].
+# Players need vetrachat.games.play to win (granted to everyone by default).
+#
+games:
+  enabled: true
 
-  # Moderation and public chat availability.
-  muted: '{prefix}&cYou are muted and cannot send messages.'
-  unmuted: '{prefix}&eYou are no longer muted. You can chat again!'
-  locked: '{prefix}&cPublic chat is currently locked.'
-  exempt: '{prefix}&cThat player is exempt from being muted.'
-  updated: '{prefix}&eThe player''s moderation status has been updated.'
+  # Start a random enabled game every interval, if enough players are online.
+  automatic: true
+  interval-seconds: 600
+  duration-seconds: 45
+  min-players: 2
 
-  # Anti-spam feedback.
-  cooldown: '{prefix}&ePlease wait before sending another message.'
-  repeated: '{prefix}&ePlease don''t repeat the same message.'
-  caps: '{prefix}&ePlease use fewer capital letters.'
+  # Reveal the answer when nobody wins.
+  show-answer: true
 
-  # Administration and server-wide announcements.
-  reloaded: '{prefix}&eConfiguration reloaded successfully.'
-  chat-locked: '{prefix}&cPublic chat has been locked.'
-  chat-unlocked: '{prefix}&ePublic chat has been unlocked.'
-  chat-cleared: '{prefix}&7The chat has been cleared.'
+  # Console commands run for the winner. {player} is their name.
+  # Example: ['give {player} diamond 1', 'eco give {player} 100']
+  rewards: []
 
-  # Private messages and ignored players.
-  not-online: '{prefix}&cThat player is not online.'
-  ignore-on: '{prefix}&7You are now ignoring that player.'
-  ignore-off: '{prefix}&eYou are no longer ignoring that player.'
-  no-reply: '{prefix}&eYou have no active conversation with an online player.'
-  unavailable: '{prefix}&cYou can''t send private messages to that player.'
+  sounds:
+    start:
+      enabled: true
+      name: 'minecraft:block.note_block.bell'
+      volume: 0.6
+      pitch: 1.0
+    win:
+      enabled: true
+      name: 'minecraft:entity.player.levelup'
+      volume: 0.7
+      pitch: 1.2
 
-  usage-chat: '{prefix}&7Usage: &6/chat <lock|clear>'
-  usage-mute: '{prefix}&7Usage: &6/mute <player> [duration|permanent] [reason]'
-  usage-unmute: '{prefix}&7Usage: &6/unmute <player>'
-  usage-ignore: '{prefix}&7Usage: &6/ignore <player>'
-  usage-msg: '{prefix}&7Usage: &6/msg <player> <message>'
-  usage-reply: '{prefix}&7Usage: &6/reply <message>'
-  private-sent: '&8[&6You &8→ &e{recipient}&8] &r{message}'
-  private-received: '&8[&6{sender} &8→ &eYou&8] &r{message}'
-  usage-channel: '{prefix}&7Usage: &6/channel <global|local|staff>'
-  usage-msgtoggle: '{prefix}&7Usage: &6/msgtoggle'
-  usage-mentions: '{prefix}&7Usage: &6/mentions'
-  private-off: '{prefix}&ePrivate messages are now disabled.'
-  private-on: '{prefix}&ePrivate messages are now enabled.'
-  mentions-off: '{prefix}&eMention notifications are now disabled.'
-  mentions-on: '{prefix}&eMention notifications are now enabled.'
-  private-unavailable: '{prefix}&cPrivate messages are disabled for you or that player.'
-  channel-unavailable: '{prefix}&cThat channel is disabled or you lack permission. Use /channel global.'
-  channel-global: '{prefix}&eYou are now speaking in global chat.'
-  channel-local: '{prefix}&eYou are now speaking in local chat.'
-  channel-staff: '{prefix}&eYou are now speaking in staff chat.'
-  invalid-duration: '{prefix}&cUse a duration such as 30s, 10m, 1h30m, 7d or permanent.'
-  mute-details: '{prefix}&cMuted for {duration}. Reason: {reason}'
+  # Each game can have its own rewards, which replace the ones above.
+  types:
+    # Entries: 'question = answer; another accepted answer'. The first answer is the one shown.
+    # Each language has its own entries; games use the ones of language.default.
+    trivia:
+      enabled: true
+      rewards: []
+      entries:
+        es:
+          - '¿Qué planeta se conoce como el planeta rojo? = Marte'
+          - '¿Cuántos días tiene un año bisiesto? = 366'
+          - '¿Cuál es la capital de Francia? = París'
+          - '¿Cuál es el océano más grande? = Pacífico; océano Pacífico; el Pacífico'
+          - '¿Cuántos lados tiene un hexágono? = 6; seis'
+          - '¿Qué gas absorben las plantas? = Dióxido de carbono; CO2'
+          - '¿Cuántos bloques de obsidiana necesita el portal del Nether más pequeño? = 10; diez'
+          - '¿Qué criatura le tiene miedo a los gatos? = Creeper; creepers'
+          - '¿Qué herramienta necesitas para picar obsidiana? = Pico de diamante; pico de netherita'
+          - '¿Qué le das a una vaca para que se reproduzca? = Trigo'
+        en:
+          - 'Which planet is known as the Red Planet? = Mars'
+          - 'How many continents are there? = 7; seven'
+          - 'What is the capital of France? = Paris'
+          - 'What is the largest ocean? = Pacific; Pacific Ocean; the Pacific'
+          - 'How many sides does a hexagon have? = 6; six'
+          - 'What gas do plants absorb? = Carbon dioxide; CO2'
+          - 'How many obsidian blocks does the smallest Nether portal need? = 10; ten'
+          - 'Which mob is afraid of cats? = Creeper; creepers'
+          - 'Which tool do you need to mine obsidian? = Diamond pickaxe; netherite pickaxe'
+          - 'What do you feed a cow to breed it? = Wheat'
+        pt:
+          - 'Qual planeta é conhecido como planeta vermelho? = Marte'
+          - 'Quantos dias tem um ano bissexto? = 366'
+          - 'Qual é a capital da França? = Paris'
+          - 'Qual é o maior oceano? = Pacífico; oceano Pacífico; o Pacífico'
+          - 'Quantos lados tem um hexágono? = 6; seis'
+          - 'Que gás as plantas absorvem? = Dióxido de carbono; gás carbônico; CO2'
+          - 'Quantos blocos de obsidiana o menor portal do Nether precisa? = 10; dez'
+          - 'Qual criatura tem medo de gatos? = Creeper; creepers'
+          - 'Que ferramenta é necessária para minerar obsidiana? = Picareta de diamante; picareta de netherita'
+          - 'O que você dá a uma vaca para ela se reproduzir? = Trigo'
+
+    # Shuffles the letters of a word.
+    unscramble:
+      enabled: true
+      rewards: []
+      entries:
+        es: [diamante, aldea, encantar, obsidiana, esqueleto, portal, tesoro, horno, dragón, montaña]
+        en: [diamond, creeper, village, enchant, obsidian, skeleton, portal, treasure, furnace, dragon]
+        pt: [diamante, vila, encantar, obsidiana, esqueleto, portal, tesouro, fornalha, dragão, montanha]
+
+    # Hides part of the letters of a word.
+    complete:
+      enabled: true
+      rewards: []
+      hidden-percent: 50
+      entries:
+        es: [esmeralda, aventura, pico, zombi, linterna, brújula, biblioteca, antorcha, castillo, bosque]
+        en: [emerald, crafting, pickaxe, redstone, adventure, zombie, mountain, lantern, compass, library]
+        pt: [esmeralda, aventura, picareta, zumbi, lanterna, bússola, biblioteca, tocha, castelo, floresta]
+
+    # Generated sums, subtractions and multiplications.
+    math:
+      enabled: true
+      rewards: []
+      operations: ['+', '-', '*']
+      max-number: 50
+      # Largest number used in multiplications.
+      max-factor: 12
+
+    # The fastest to copy the text wins.
+    typing:
+      enabled: true
+      rewards: []
+      entries:
+        es:
+          - 'ganan los dedos más rápidos'
+          - 'nunca caves en línea recta hacia abajo'
+          - 'los diamantes esperan en lo profundo'
+          - 'construye más alto y con más luz'
+          - 'una cueva silenciosa es mala señal'
+        en:
+          - 'the fastest fingers win'
+          - 'never dig straight down'
+          - 'diamonds are waiting below'
+          - 'build it higher and brighter'
+          - 'a quiet cave is a bad sign'
+        pt:
+          - 'ganham os dedos mais rápidos'
+          - 'nunca cave em linha reta para baixo'
+          - 'os diamantes esperam nas profundezas'
+          - 'construa mais alto e com mais luz'
+          - 'uma caverna silenciosa é mau sinal'

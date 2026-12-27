@@ -2,6 +2,8 @@ package wtf.kennn.vetrachat.command;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import net.kyori.adventure.text.Component;
 import org.bukkit.command.*;
 import org.bukkit.entity.Player;
 import wtf.kennn.vetrachat.chat.ChannelService;
@@ -46,7 +48,10 @@ public final class ChannelCommand implements CommandExecutor, TabCompleter {
         } else if (args.length == 1) {
             channel = args[0].toLowerCase(Locale.ROOT);
         } else {
-            messages.tell(sender, "usage-channel");
+            String available = String.join("|", channels.ids().stream()
+                    .filter(id -> channels.available(player, id)).toList());
+            messages.sendTemplate(sender, "messages.usage-channel",
+                    Map.of("channels", Component.text(available)));
             return true;
         }
         if (!channels.available(player, channel)) {
@@ -55,7 +60,8 @@ public final class ChannelCommand implements CommandExecutor, TabCompleter {
         }
         state.channel(player.getUniqueId(), channel);
         state.save();
-        sender.sendMessage(net.kyori.adventure.text.Component.text("Channel: " + channels.name(channel)));
+        String key = messages.has(player, "channel-" + channel) ? "channel-" + channel : "channel-selected";
+        messages.sendTemplate(sender, "messages." + key, Map.of("channel", Component.text(channels.name(channel))));
         return true;
     }
 
